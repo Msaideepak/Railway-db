@@ -1,0 +1,437 @@
+
+mysql> -- ==========================================
+mysql> -- RAILWAY RESERVATION SYSTEM DATABASE
+mysql> -- ==========================================
+mysql>
+mysql> CREATE DATABASE IF NOT EXISTS railway_reservation_db;
+Query OK, 1 row affected (0.01 sec)
+
+mysql>
+mysql> USE railway_reservation_db;
+Database changed
+mysql>
+mysql> -- ==========================================
+mysql> -- 1. PASSENGERS TABLE
+mysql> -- ==========================================
+mysql>
+mysql> CREATE TABLE Passengers (
+    ->     passenger_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     passenger_name VARCHAR(100) NOT NULL,
+    ->     age INT,
+    ->     gender VARCHAR(10),
+    ->     phone_number VARCHAR(15)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- 2. STATIONS TABLE
+mysql> -- ==========================================
+mysql>
+mysql> CREATE TABLE Stations (
+    ->     station_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     station_name VARCHAR(100),
+    ->     city VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.02 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- 3. TRAINS TABLE
+mysql> -- ==========================================
+mysql>
+mysql> CREATE TABLE Trains (
+    ->     train_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     train_name VARCHAR(100),
+    ->     source_station INT,
+    ->     destination_station INT,
+    ->     total_seats INT,
+    ->
+    ->     FOREIGN KEY (source_station)
+    ->     REFERENCES Stations(station_id),
+    ->
+    ->     FOREIGN KEY (destination_station)
+    ->     REFERENCES Stations(station_id)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- 4. TICKETS TABLE
+mysql> -- ==========================================
+mysql>
+mysql> CREATE TABLE Tickets (
+    ->     ticket_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     passenger_id INT,
+    ->     train_id INT,
+    ->     journey_date DATE,
+    ->     seat_number VARCHAR(10),
+    ->     booking_status VARCHAR(20),
+    ->
+    ->     FOREIGN KEY (passenger_id)
+    ->     REFERENCES Passengers(passenger_id),
+    ->
+    ->     FOREIGN KEY (train_id)
+    ->     REFERENCES Trains(train_id)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- 5. PAYMENTS TABLE
+mysql> -- ==========================================
+mysql>
+mysql> CREATE TABLE Payments (
+    ->     payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     ticket_id INT,
+    ->     amount DECIMAL(10,2),
+    ->     payment_method VARCHAR(30),
+    ->     payment_status VARCHAR(20),
+    ->
+    ->     FOREIGN KEY (ticket_id)
+    ->     REFERENCES Tickets(ticket_id)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- INSERT VALUES INTO PASSENGERS
+mysql> -- ==========================================
+mysql>
+mysql> INSERT INTO Passengers
+    -> (passenger_name, age, gender, phone_number)
+    -> VALUES
+    -> ('Ravi Kumar', 35, 'Male', '9876543210'),
+    -> ('Anjali Sharma', 26, 'Female', '9123456780'),
+    -> ('Sneha Reddy', 42, 'Female', '9988776655'),
+    -> ('Arjun Patel', 29, 'Male', '9012345678');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> -- ==========================================
+mysql> -- INSERT VALUES INTO STATIONS
+mysql> -- ==========================================
+mysql>
+mysql> INSERT INTO Stations
+    -> (station_name, city)
+    -> VALUES
+    -> ('Secunderabad', 'Hyderabad'),
+    -> ('New Delhi', 'Delhi'),
+    -> ('Chennai Central', 'Chennai'),
+    -> ('Mumbai Central', 'Mumbai');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> -- ==========================================
+mysql> -- INSERT VALUES INTO TRAINS
+mysql> -- ==========================================
+mysql>
+mysql> INSERT INTO Trains
+    -> (train_name, source_station, destination_station, total_seats)
+    -> VALUES
+    -> ('Rajdhani Express', 1, 2, 500),
+    -> ('Shatabdi Express', 2, 3, 450),
+    -> ('Duronto Express', 1, 4, 600);
+Query OK, 3 rows affected (0.00 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> -- ==========================================
+mysql> -- INSERT VALUES INTO TICKETS
+mysql> -- ==========================================
+mysql>
+mysql> INSERT INTO Tickets
+    -> (passenger_id, train_id, journey_date, seat_number, booking_status)
+    -> VALUES
+    -> (1, 1, '2026-06-15', 'B1-23', 'Confirmed'),
+    -> (2, 2, '2026-06-15', 'C2-14', 'Waiting'),
+    -> (3, 3, '2026-07-01', 'A2-11', 'Confirmed'),
+    -> (1, 1, '2026-07-10', 'B1-24', 'Confirmed');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> -- ==========================================
+mysql> -- INSERT VALUES INTO PAYMENTS
+mysql> -- ==========================================
+mysql>
+mysql> INSERT INTO Payments
+    -> (ticket_id, amount, payment_method, payment_status)
+    -> VALUES
+    -> (1, 2500.00, 'UPI', 'Paid'),
+    -> (2, 1800.00, 'Card', 'Pending'),
+    -> (3, 4200.00, 'Cash', 'Paid'),
+    -> (4, 2000.00, 'UPI', 'Paid');
+Query OK, 4 rows affected (0.00 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> -- ==========================================
+mysql> -- VERIFY TABLE DATA
+mysql> -- ==========================================
+mysql>
+mysql> SELECT * FROM Passengers;
++--------------+----------------+------+--------+--------------+
+| passenger_id | passenger_name | age  | gender | phone_number |
++--------------+----------------+------+--------+--------------+
+|            1 | Ravi Kumar     |   35 | Male   | 9876543210   |
+|            2 | Anjali Sharma  |   26 | Female | 9123456780   |
+|            3 | Sneha Reddy    |   42 | Female | 9988776655   |
+|            4 | Arjun Patel    |   29 | Male   | 9012345678   |
++--------------+----------------+------+--------+--------------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Stations;
++------------+-----------------+-----------+
+| station_id | station_name    | city      |
++------------+-----------------+-----------+
+|          1 | Secunderabad    | Hyderabad |
+|          2 | New Delhi       | Delhi     |
+|          3 | Chennai Central | Chennai   |
+|          4 | Mumbai Central  | Mumbai    |
++------------+-----------------+-----------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Trains;
++----------+------------------+----------------+---------------------+-------------+
+| train_id | train_name       | source_station | destination_station | total_seats |
++----------+------------------+----------------+---------------------+-------------+
+|        1 | Rajdhani Express |              1 |                   2 |         500 |
+|        2 | Shatabdi Express |              2 |                   3 |         450 |
+|        3 | Duronto Express  |              1 |                   4 |         600 |
++----------+------------------+----------------+---------------------+-------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Tickets;
++-----------+--------------+----------+--------------+-------------+----------------+
+| ticket_id | passenger_id | train_id | journey_date | seat_number | booking_status |
++-----------+--------------+----------+--------------+-------------+----------------+
+|         1 |            1 |        1 | 2026-06-15   | B1-23       | Confirmed      |
+|         2 |            2 |        2 | 2026-06-15   | C2-14       | Waiting        |
+|         3 |            3 |        3 | 2026-07-01   | A2-11       | Confirmed      |
+|         4 |            1 |        1 | 2026-07-10   | B1-24       | Confirmed      |
++-----------+--------------+----------+--------------+-------------+----------------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Payments;
++------------+-----------+---------+----------------+----------------+
+| payment_id | ticket_id | amount  | payment_method | payment_status |
++------------+-----------+---------+----------------+----------------+
+|          1 |         1 | 2500.00 | UPI            | Paid           |
+|          2 |         2 | 1800.00 | Card           | Pending        |
+|          3 |         3 | 4200.00 | Cash           | Paid           |
+|          4 |         4 | 2000.00 | UPI            | Paid           |
++------------+-----------+---------+----------------+----------------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- EASY QUERIES
+mysql> -- ==========================================
+mysql>
+mysql> -- 1. Show all trains
+mysql> SELECT *
+    -> FROM Trains;
++----------+------------------+----------------+---------------------+-------------+
+| train_id | train_name       | source_station | destination_station | total_seats |
++----------+------------------+----------------+---------------------+-------------+
+|        1 | Rajdhani Express |              1 |                   2 |         500 |
+|        2 | Shatabdi Express |              2 |                   3 |         450 |
+|        3 | Duronto Express  |              1 |                   4 |         600 |
++----------+------------------+----------------+---------------------+-------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 2. Show passengers above age 30
+mysql> SELECT passenger_name, age
+    -> FROM Passengers
+    -> WHERE age > 30;
++----------------+------+
+| passenger_name | age  |
++----------------+------+
+| Ravi Kumar     |   35 |
+| Sneha Reddy    |   42 |
++----------------+------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 3. Display confirmed tickets
+mysql> SELECT ticket_id, seat_number, booking_status
+    -> FROM Tickets
+    -> WHERE booking_status = 'Confirmed';
++-----------+-------------+----------------+
+| ticket_id | seat_number | booking_status |
++-----------+-------------+----------------+
+|         1 | B1-23       | Confirmed      |
+|         3 | A2-11       | Confirmed      |
+|         4 | B1-24       | Confirmed      |
++-----------+-------------+----------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 4. Show all stations
+mysql> SELECT *
+    -> FROM Stations;
++------------+-----------------+-----------+
+| station_id | station_name    | city      |
++------------+-----------------+-----------+
+|          1 | Secunderabad    | Hyderabad |
+|          2 | New Delhi       | Delhi     |
+|          3 | Chennai Central | Chennai   |
+|          4 | Mumbai Central  | Mumbai    |
++------------+-----------------+-----------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- MEDIUM QUERIES
+mysql> -- ==========================================
+mysql>
+mysql> -- 5. Show passenger names with train names
+mysql> SELECT p.passenger_name, t.train_name
+    -> FROM Tickets tk
+    -> JOIN Passengers p
+    -> ON tk.passenger_id = p.passenger_id
+    -> JOIN Trains t
+    -> ON tk.train_id = t.train_id;
++----------------+------------------+
+| passenger_name | train_name       |
++----------------+------------------+
+| Ravi Kumar     | Rajdhani Express |
+| Ravi Kumar     | Rajdhani Express |
+| Anjali Sharma  | Shatabdi Express |
+| Sneha Reddy    | Duronto Express  |
++----------------+------------------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 6. Find all tickets booked for a specific date
+mysql> SELECT *
+    -> FROM Tickets
+    -> WHERE journey_date = '2026-06-15';
++-----------+--------------+----------+--------------+-------------+----------------+
+| ticket_id | passenger_id | train_id | journey_date | seat_number | booking_status |
++-----------+--------------+----------+--------------+-------------+----------------+
+|         1 |            1 |        1 | 2026-06-15   | B1-23       | Confirmed      |
+|         2 |            2 |        2 | 2026-06-15   | C2-14       | Waiting        |
++-----------+--------------+----------+--------------+-------------+----------------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 7. Display payment status with passenger names
+mysql> SELECT p.passenger_name,
+    ->        pay.payment_status
+    -> FROM Payments pay
+    -> JOIN Tickets tk
+    -> ON pay.ticket_id = tk.ticket_id
+    -> JOIN Passengers p
+    -> ON tk.passenger_id = p.passenger_id;
++----------------+----------------+
+| passenger_name | payment_status |
++----------------+----------------+
+| Ravi Kumar     | Paid           |
+| Anjali Sharma  | Pending        |
+| Sneha Reddy    | Paid           |
+| Ravi Kumar     | Paid           |
++----------------+----------------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 8. Count tickets booked per train
+mysql> SELECT t.train_name,
+    ->        COUNT(tk.ticket_id) AS total_tickets
+    -> FROM Trains t
+    -> JOIN Tickets tk
+    -> ON t.train_id = tk.train_id
+    -> GROUP BY t.train_name;
++------------------+---------------+
+| train_name       | total_tickets |
++------------------+---------------+
+| Rajdhani Express |             2 |
+| Shatabdi Express |             1 |
+| Duronto Express  |             1 |
++------------------+---------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> -- ==========================================
+mysql> -- HARD QUERIES
+mysql> -- ==========================================
+mysql>
+mysql> -- 9. Find highest revenue generating train
+mysql> SELECT t.train_name,
+    ->        SUM(pay.amount) AS total_revenue
+    -> FROM Payments pay
+    -> JOIN Tickets tk
+    -> ON pay.ticket_id = tk.ticket_id
+    -> JOIN Trains t
+    -> ON tk.train_id = t.train_id
+    -> GROUP BY t.train_name
+    -> ORDER BY total_revenue DESC
+    -> LIMIT 1;
++------------------+---------------+
+| train_name       | total_revenue |
++------------------+---------------+
+| Rajdhani Express |       4500.00 |
++------------------+---------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> -- 10. Find most booked train
+mysql> SELECT t.train_name,
+    ->        COUNT(tk.ticket_id) AS bookings
+    -> FROM Trains t
+    -> JOIN Tickets tk
+    -> ON t.train_id = tk.train_id
+    -> GROUP BY t.train_name
+    -> ORDER BY bookings DESC
+    -> LIMIT 1;
++------------------+----------+
+| train_name       | bookings |
++------------------+----------+
+| Rajdhani Express |        2 |
++------------------+----------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> -- 11. Monthly revenue report
+mysql> SELECT MONTH(tk.journey_date) AS month,
+    ->        YEAR(tk.journey_date) AS year,
+    ->        SUM(pay.amount) AS revenue
+    -> FROM Payments pay
+    -> JOIN Tickets tk
+    -> ON pay.ticket_id = tk.ticket_id
+    -> GROUP BY YEAR(tk.journey_date),
+    ->          MONTH(tk.journey_date)
+    -> ORDER BY year, month;
++-------+------+---------+
+| month | year | revenue |
++-------+------+---------+
+|     6 | 2026 | 4300.00 |
+|     7 | 2026 | 6200.00 |
++-------+------+---------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql> -- 12. Find passengers who booked multiple tickets
+mysql> SELECT p.passenger_name,
+    ->        COUNT(tk.ticket_id) AS total_bookings
+    -> FROM Passengers p
+    -> JOIN Tickets tk
+    -> ON p.passenger_id = tk.passenger_id
+    -> GROUP BY p.passenger_name
+    -> HAVING COUNT(tk.ticket_id) > 1;
++----------------+----------------+
+| passenger_name | total_bookings |
++----------------+----------------+
+| Ravi Kumar     |              2 |
++----------------+----------------+
+1 row in set (0.01 sec)
+
+mysql>
